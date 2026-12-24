@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Blood Donor Connect",
+    "slug": "blood-donor-connect",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#B91C1C"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yourname.blooddonorconnect"
+    },
+    "android": {
+      "package": "com.yourname.blooddonorconnect",
+      "adaptiveIcon": {
+        "backgroundColor": "#B91C1C"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c4c0dba7-934d-416d-8784-77749295d807"
+      }
+    },
+    "owner": "sahanasj"
+  }
+}
