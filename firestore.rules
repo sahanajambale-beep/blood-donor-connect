@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validGroup(g) {
+      return g in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+    }
+
+    function validDonor(d) {
+      return d.keys().hasAll(['name', 'phone', 'city', 'age', 'gender', 'bloodGroup'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.phone is string && d.phone.matches('^[0-9]{10}$')
+        && d.city is string && d.city.size() > 0 && d.city.size() <= 60
+        && d.age is int && d.age >= 18 && d.age <= 65
+        && d.gender in ['Male', 'Female', 'Other']
+        && validGroup(d.bloodGroup)
+        && (!('email' in d) || (d.email is string && d.email.size() <= 100))
+        && (!('history' in d) || (d.history is list && d.history.size() <= 50));
+    }
+
+    function validRequest(d) {
+      return d.keys().hasAll(['patientName', 'hospital', 'city', 'contact', 'bloodGroup', 'urgency', 'unitsNeeded', 'status'])
+        && d.patientName is string && d.patientName.size() > 0 && d.patientName.size() <= 60
+        && d.hospital is string && d.hospital.size() > 0 && d.hospital.size() <= 80
+        && d.city is string && d.city.size() > 0 && d.city.size() <= 60
+        && d.contact is string && d.contact.matches('^[0-9]{10}$')
+        && validGroup(d.bloodGroup)
+        && d.urgency in ['Within 24 hrs', 'Within a week', 'Planned surgery']
+        && d.unitsNeeded is int && d.unitsNeeded >= 1 && d.unitsNeeded <= 20
+        && d.status == 'active'
+        && (!('notes' in d) || (d.notes is string && d.notes.size() <= 200));
+    }
+
+    // Donors: anyone can search, new records must be valid, nobody can edit or delete.
+    match /donors/{id} {
+      allow read: if true;
+      allow create: if validDonor(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Requests: anyone can read, new records must be valid,
+    // the only allowed change is active -> fulfilled. Nobody can delete.
+    match /requests/{id} {
+      allow read: if true;
+      allow create: if validRequest(request.resource.data);
+      allow update: if resource.data.status == 'active'
+        && request.resource.data.status == 'fulfilled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'fulfilledAt']);
+      allow delete: if false;
+    }
+  }
+}

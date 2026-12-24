@@ -1,0 +1,20 @@
+# dependencies and build output
+node_modules/
+.expo/
+.expo-shared/
+dist/
+web-build/
+
+# logs and OS files
+*.log
+npm-debug.*
+.DS_Store
+
+# secrets and signing keys (never commit these)
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.key
+*.mobileprovision
